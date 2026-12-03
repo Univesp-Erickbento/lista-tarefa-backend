@@ -13,6 +13,9 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 ### Corrigido
 - Ajustes no fluxo de atualização e persistência de modelos de tarefas.
 
+### Alterado
+- Ajustada a nomenclatura da experiência de atribuição de tarefas no frontend integrado.
+
 ## [0.1.0] - 2026-09-21
 
 ### Adicionado
