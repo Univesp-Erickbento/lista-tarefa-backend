@@ -9,6 +9,7 @@ import com.familia.listadetarefas.domain.port.in.TaskTemplateUseCase;
 import com.familia.listadetarefas.domain.port.out.TaskTemplateRepository;
 import com.familia.listadetarefas.domain.port.out.TaskTemplateUserStatsRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,11 +21,14 @@ public class TaskTemplateService implements TaskTemplateUseCase {
 
     private final TaskTemplateRepository taskTemplateRepository;
     private final TaskTemplateUserStatsRepository statsRepository;
+    private final JdbcTemplate jdbcTemplate;
 
     public TaskTemplateService(TaskTemplateRepository taskTemplateRepository,
-                                TaskTemplateUserStatsRepository statsRepository) {
+                                TaskTemplateUserStatsRepository statsRepository,
+                                JdbcTemplate jdbcTemplate) {
         this.taskTemplateRepository = taskTemplateRepository;
         this.statsRepository = statsRepository;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -59,5 +63,37 @@ public class TaskTemplateService implements TaskTemplateUseCase {
             throw new ResourceNotFoundException("Tarefa do catálogo não encontrada");
         }
         return statsRepository.findByTaskTemplateId(taskTemplateId);
+    }
+
+    @Override
+    @Transactional
+    public TaskTemplate atualizar(User quemEstaAgindo, UUID id, String tituloPadrao,
+                                  String descricaoPadrao, Integer pontosPadrao,
+                                  String motivoAlteracao) {
+        TaskTemplate template = taskTemplateRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Tarefa do catálogo não encontrada"));
+
+        if (!template.getFamily().getId().equals(quemEstaAgindo.getFamily().getId())) {
+            throw new ResourceNotFoundException("Tarefa do catálogo não encontrada nesta família");
+        }
+
+        jdbcTemplate.queryForObject(
+                "select set_config('app.current_user_id', ?, true)",
+                String.class,
+                quemEstaAgindo.getId().toString());
+        jdbcTemplate.queryForObject(
+                "select set_config('app.motivo_alteracao', ?, true)",
+                String.class,
+                motivoAlteracao == null ? "" : motivoAlteracao);
+
+        if (tituloPadrao != null) template.setTituloPadrao(tituloPadrao);
+        if (descricaoPadrao != null) template.setDescricaoPadrao(descricaoPadrao);
+        if (pontosPadrao != null) template.setPontosPadrao(pontosPadrao);
+
+        try {
+            return taskTemplateRepository.save(template);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException("Não foi possível atualizar os parâmetros da tarefa");
+        }
     }
 }

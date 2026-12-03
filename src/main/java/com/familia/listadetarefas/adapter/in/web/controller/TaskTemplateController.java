@@ -44,4 +44,14 @@ public class TaskTemplateController {
                 .map(WebMapper::toResponse)
                 .toList();
     }
+
+    @PutMapping("/{id}")
+    public TaskTemplateResponse atualizar(@AuthenticationPrincipal UserPrincipal principal,
+                                          @PathVariable UUID id,
+                                          @Valid @RequestBody TaskTemplateUpdateRequest request) {
+        var template = taskTemplateUseCase.atualizar(principal.getDomainUser(), id,
+                request.tituloPadrao(), request.descricaoPadrao(),
+                request.pontosPadrao(), request.motivoAlteracao());
+        return WebMapper.toResponse(template);
+    }
 }

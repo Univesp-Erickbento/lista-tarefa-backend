@@ -13,6 +13,8 @@ public class TaskTemplate {
     private Integer pontosPadrao;
     private boolean ativo;
     private OffsetDateTime createdAt;
+    private String codigo;
+    private OffsetDateTime updatedAt;
 
     public TaskTemplate() {
     }
@@ -79,5 +81,21 @@ public class TaskTemplate {
 
     public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public void setCodigo(String codigo) {
+        this.codigo = codigo;
+    }
+
+    public OffsetDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(OffsetDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

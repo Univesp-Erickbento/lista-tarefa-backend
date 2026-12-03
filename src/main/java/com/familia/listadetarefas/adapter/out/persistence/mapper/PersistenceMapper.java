@@ -86,6 +86,8 @@ public final class PersistenceMapper {
         template.setPontosPadrao(entity.getPontosPadrao());
         template.setAtivo(entity.isAtivo());
         template.setCreatedAt(entity.getCreatedAt());
+        template.setUpdatedAt(entity.getUpdatedAt());
+        template.setCodigo(entity.getCodigo());
         return template;
     }
 
@@ -98,6 +100,7 @@ public final class PersistenceMapper {
         entity.setCategoria(domain.getCategoria());
         entity.setPontosPadrao(domain.getPontosPadrao());
         entity.setAtivo(domain.isAtivo());
+        entity.setCodigo(domain.getCodigo());
         return entity;
     }
 

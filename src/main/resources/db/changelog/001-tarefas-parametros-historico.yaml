@@ -1,0 +1,147 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-task-template-parametros-history
+      author: copilot
+      changes:
+        - addColumn:
+            tableName: task_templates
+            columns:
+              - column:
+                  name: codigo
+                  type: varchar(50)
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: task_templates
+            columnNames: family_id,codigo
+            constraintName: uk_task_templates_family_codigo
+        - createTable:
+            tableName: tarefas_parametros_historico
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: tarefa_modelo_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: versao
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: titulo_anterior
+                  type: varchar(150)
+              - column:
+                  name: titulo_novo
+                  type: varchar(150)
+              - column:
+                  name: descricao_anterior
+                  type: text
+              - column:
+                  name: descricao_nova
+                  type: text
+              - column:
+                  name: pontos_anteriores
+                  type: integer
+              - column:
+                  name: pontos_novos
+                  type: integer
+              - column:
+                  name: alterado_por
+                  type: uuid
+              - column:
+                  name: motivo_alteracao
+                  type: text
+              - column:
+                  name: data_alteracao
+                  type: timestamptz
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: tarefas_parametros_historico
+            baseColumnNames: tarefa_modelo_id
+            referencedTableName: task_templates
+            referencedColumnNames: id
+            constraintName: fk_param_hist_template
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: tarefas_parametros_historico
+            baseColumnNames: alterado_por
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_param_hist_user
+            onDelete: SET NULL
+        - createIndex:
+            tableName: tarefas_parametros_historico
+            indexName: idx_param_hist_template
+            columns:
+              - column:
+                  name: tarefa_modelo_id
+        - createIndex:
+            tableName: tarefas_parametros_historico
+            indexName: idx_param_hist_template_versao
+            unique: true
+            columns:
+              - column:
+                  name: tarefa_modelo_id
+              - column:
+                  name: versao
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION fn_auditar_parametros_tarefa()
+              RETURNS TRIGGER AS $$
+              DECLARE
+                  v_usuario UUID;
+                  v_motivo TEXT;
+                  v_versao INTEGER;
+              BEGIN
+                  IF NEW.titulo_padrao IS DISTINCT FROM OLD.titulo_padrao
+                     OR NEW.descricao_padrao IS DISTINCT FROM OLD.descricao_padrao
+                     OR NEW.pontos_padrao IS DISTINCT FROM OLD.pontos_padrao THEN
+
+                      BEGIN
+                          v_usuario := NULLIF(current_setting('app.current_user_id', true), '')::uuid;
+                      EXCEPTION WHEN invalid_text_representation THEN
+                          v_usuario := NULL;
+                      END;
+
+                      v_motivo := NULLIF(current_setting('app.motivo_alteracao', true), '');
+                      SELECT COALESCE(MAX(versao), 0) + 1
+                        INTO v_versao
+                        FROM tarefas_parametros_historico
+                        WHERE tarefa_modelo_id = NEW.id;
+
+                      INSERT INTO tarefas_parametros_historico
+                          (tarefa_modelo_id, versao, titulo_anterior, titulo_novo,
+                           descricao_anterior, descricao_nova, pontos_anteriores, pontos_novos,
+                           alterado_por, motivo_alteracao, data_alteracao)
+                      VALUES
+                          (NEW.id, v_versao, OLD.titulo_padrao, NEW.titulo_padrao,
+                           OLD.descricao_padrao, NEW.descricao_padrao,
+                           OLD.pontos_padrao, NEW.pontos_padrao,
+                           v_usuario, v_motivo, now());
+
+                      NEW.updated_at := now();
+                  END IF;
+                  RETURN NEW;
+              END;
+              $$ LANGUAGE plpgsql;
+
+              DROP TRIGGER IF EXISTS trg_auditar_parametros_tarefa ON task_templates;
+              CREATE TRIGGER trg_auditar_parametros_tarefa
+                  BEFORE UPDATE ON task_templates
+                  FOR EACH ROW
+                  EXECUTE FUNCTION fn_auditar_parametros_tarefa();

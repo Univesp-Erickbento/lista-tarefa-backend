@@ -28,6 +28,9 @@ public class TaskTemplateEntity {
     @Column(length = 50)
     private String categoria;
 
+    @Column(length = 50)
+    private String codigo;
+
     @Column(name = "pontos_padrao", nullable = false)
     private Integer pontosPadrao;
 
@@ -36,6 +39,21 @@ public class TaskTemplateEntity {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt = OffsetDateTime.now();
+
+    @Column(name = "updated_at", nullable = false)
+    private OffsetDateTime updatedAt = OffsetDateTime.now();
+
+    @PrePersist
+    public void prePersist() {
+        OffsetDateTime now = OffsetDateTime.now();
+        if (createdAt == null) createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        updatedAt = OffsetDateTime.now();
+    }
 
     public UUID getId() {
         return id;
@@ -77,6 +95,14 @@ public class TaskTemplateEntity {
         this.categoria = categoria;
     }
 
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public void setCodigo(String codigo) {
+        this.codigo = codigo;
+    }
+
     public Integer getPontosPadrao() {
         return pontosPadrao;
     }
@@ -99,5 +125,13 @@ public class TaskTemplateEntity {
 
     public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public OffsetDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(OffsetDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

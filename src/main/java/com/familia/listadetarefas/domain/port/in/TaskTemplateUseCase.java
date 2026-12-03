@@ -15,4 +15,7 @@ public interface TaskTemplateUseCase {
                         String categoria, Integer pontosPadrao);
 
     List<TaskTemplateUserStats> estatisticasPorPessoa(UUID taskTemplateId);
+
+    TaskTemplate atualizar(User quemEstaAgindo, UUID id, String tituloPadrao,
+                           String descricaoPadrao, Integer pontosPadrao, String motivoAlteracao);
 }
