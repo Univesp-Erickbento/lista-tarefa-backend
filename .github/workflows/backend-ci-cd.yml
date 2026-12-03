@@ -14,6 +14,27 @@ jobs:
   test:
     name: Build & Test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: postgres-tasklist-db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres-tasklist-db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: postgres-tasklist-db
+      DB_USER: postgres
+      DB_PASSWORD: test-password
     steps:
       - name: Checkout
         uses: actions/checkout@v4
