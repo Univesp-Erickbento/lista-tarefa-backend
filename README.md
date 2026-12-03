@@ -143,6 +143,12 @@ docker run -p 8080:8080 --env-file .env lista-tarefas-api
 Este `Dockerfile` é o que a stack Terraform `ec2-backend` espera quando
 você preenche `backend_repo_url` no `.tfvars`.
 
+## Changelog
+
+As mudanças relevantes são registradas em [`CHANGELOG.md`](CHANGELOG.md).
+Antes de publicar uma versão, adicione os itens de **Não publicado** ao novo
+número da versão e mantenha a seção `[Não publicado]` vazia para futuras mudanças.
+
 ## O que ainda falta (próximos passos sugeridos)
 
 - **Teste de arquitetura (ArchUnit)** — automatizar a verificação de que
