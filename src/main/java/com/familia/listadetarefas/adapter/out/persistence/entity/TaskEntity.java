@@ -78,6 +78,9 @@ public class TaskEntity {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt = OffsetDateTime.now();
 
+    @Column(name = "recurrence_key", length = 255)
+    private String recurrenceKey;
+
     public UUID getId() {
         return id;
     }
@@ -213,4 +216,7 @@ public class TaskEntity {
     public void setUpdatedAt(OffsetDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    public String getRecurrenceKey() { return recurrenceKey; }
+    public void setRecurrenceKey(String recurrenceKey) { this.recurrenceKey = recurrenceKey; }
 }

@@ -11,4 +11,5 @@ public interface TaskTemplateRepository {
     List<TaskTemplate> findByFamilyIdAndAtivoTrue(UUID familyId);
     boolean existsById(UUID id);
     TaskTemplate save(TaskTemplate template);
+    List<TaskTemplate> findRecurringEnabled();
 }

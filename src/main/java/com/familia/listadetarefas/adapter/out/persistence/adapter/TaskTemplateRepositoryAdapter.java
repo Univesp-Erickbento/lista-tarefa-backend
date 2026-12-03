@@ -46,4 +46,11 @@ public class TaskTemplateRepositoryAdapter implements TaskTemplateRepository {
         var entity = PersistenceMapper.toEntity(template, familyRef);
         return PersistenceMapper.toDomain(jpaRepository.save(entity));
     }
+
+    @Override
+    public List<TaskTemplate> findRecurringEnabled() {
+        return jpaRepository.findByRecurrenceEnabledTrue().stream()
+                .map(PersistenceMapper::toDomain)
+                .toList();
+    }
 }

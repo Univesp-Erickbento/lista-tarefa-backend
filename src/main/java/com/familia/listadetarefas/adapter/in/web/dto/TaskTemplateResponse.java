@@ -1,5 +1,7 @@
 package com.familia.listadetarefas.adapter.in.web.dto;
 
+import com.familia.listadetarefas.domain.model.TaskRecurrence;
+
 import java.util.UUID;
 
 public record TaskTemplateResponse(
@@ -8,6 +10,7 @@ public record TaskTemplateResponse(
         String descricaoPadrao,
         String categoria,
         Integer pontosPadrao,
-        boolean ativo
+        boolean ativo,
+        TaskRecurrence recurrence
 ) {
 }

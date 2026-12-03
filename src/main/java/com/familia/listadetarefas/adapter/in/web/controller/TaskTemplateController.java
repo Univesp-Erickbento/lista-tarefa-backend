@@ -3,7 +3,9 @@ package com.familia.listadetarefas.adapter.in.web.controller;
 import com.familia.listadetarefas.adapter.in.web.dto.*;
 import com.familia.listadetarefas.adapter.in.web.mapper.WebMapper;
 import com.familia.listadetarefas.adapter.in.web.security.UserPrincipal;
+import com.familia.listadetarefas.domain.model.TaskRecurrence;
 import com.familia.listadetarefas.domain.port.in.TaskTemplateUseCase;
+import com.familia.listadetarefas.domain.port.in.TaskUseCase;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,9 +19,11 @@ import java.util.UUID;
 public class TaskTemplateController {
 
     private final TaskTemplateUseCase taskTemplateUseCase;
+    private final TaskUseCase taskUseCase;
 
-    public TaskTemplateController(TaskTemplateUseCase taskTemplateUseCase) {
+    public TaskTemplateController(TaskTemplateUseCase taskTemplateUseCase, TaskUseCase taskUseCase) {
         this.taskTemplateUseCase = taskTemplateUseCase;
+        this.taskUseCase = taskUseCase;
     }
 
     @GetMapping
@@ -53,5 +57,33 @@ public class TaskTemplateController {
                 request.tituloPadrao(), request.descricaoPadrao(),
                 request.pontosPadrao(), request.motivoAlteracao());
         return WebMapper.toResponse(template);
+    }
+
+    @PatchMapping("/{id}/recurrence")
+    public TaskTemplateResponse configurarRecorrencia(@AuthenticationPrincipal UserPrincipal principal,
+                                                       @PathVariable UUID id,
+                                                       @Valid @RequestBody TaskRecurrenceRequest request) {
+        TaskRecurrence recurrence = new TaskRecurrence();
+        recurrence.setEnabled(request.enabled());
+        recurrence.setFrequency(request.frequency());
+        recurrence.setDaysOfWeek(request.daysOfWeek());
+        recurrence.setTime(request.time());
+        recurrence.setStartDate(request.startDate());
+        recurrence.setEndDate(request.endDate());
+        recurrence.setAssignedToIds(request.assignedToIds());
+        return WebMapper.toResponse(taskTemplateUseCase.configurarRecorrencia(
+                principal.getDomainUser(), id, recurrence));
+    }
+
+    @PostMapping("/{id}/occurrences")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TaskResponse criarOcorrencia(@AuthenticationPrincipal UserPrincipal principal,
+                                         @PathVariable UUID id,
+                                         @Valid @RequestBody TaskOccurrenceCreateRequest request) {
+        UUID assignedToId = request.assignedToId() != null
+                ? request.assignedToId()
+                : principal.getDomainUser().getId();
+        var task = taskUseCase.criar(principal.getDomainUser(), id, request.horario(), assignedToId, request.pontos());
+        return WebMapper.toResponse(task);
     }
 }

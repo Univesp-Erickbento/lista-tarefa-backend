@@ -15,6 +15,7 @@ public class TaskTemplate {
     private OffsetDateTime createdAt;
     private String codigo;
     private OffsetDateTime updatedAt;
+    private TaskRecurrence recurrence;
 
     public TaskTemplate() {
     }
@@ -97,5 +98,13 @@ public class TaskTemplate {
 
     public void setUpdatedAt(OffsetDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public TaskRecurrence getRecurrence() {
+        return recurrence;
+    }
+
+    public void setRecurrence(TaskRecurrence recurrence) {
+        this.recurrence = recurrence;
     }
 }

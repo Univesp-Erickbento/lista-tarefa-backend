@@ -23,7 +23,7 @@ public final class WebMapper {
     public static TaskTemplateResponse toResponse(TaskTemplate template) {
         return new TaskTemplateResponse(
                 template.getId(), template.getTituloPadrao(), template.getDescricaoPadrao(),
-                template.getCategoria(), template.getPontosPadrao(), template.isAtivo()
+                template.getCategoria(), template.getPontosPadrao(), template.isAtivo(), template.getRecurrence()
         );
     }
 

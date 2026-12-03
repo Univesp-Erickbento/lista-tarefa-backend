@@ -3,6 +3,10 @@ package com.familia.listadetarefas.adapter.out.persistence.entity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.UuidGenerator;
 
+import com.familia.listadetarefas.domain.model.enums.RecurrenceFrequency;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -42,6 +46,28 @@ public class TaskTemplateEntity {
 
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt = OffsetDateTime.now();
+
+    @Column(name = "recurrence_enabled", nullable = false)
+    private boolean recurrenceEnabled;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "recurrence_frequency", length = 20)
+    private RecurrenceFrequency recurrenceFrequency;
+
+    @Column(name = "recurrence_days_of_week", length = 100)
+    private String recurrenceDaysOfWeek;
+
+    @Column(name = "recurrence_time")
+    private LocalTime recurrenceTime;
+
+    @Column(name = "recurrence_start_date")
+    private LocalDate recurrenceStartDate;
+
+    @Column(name = "recurrence_end_date")
+    private LocalDate recurrenceEndDate;
+
+    @Column(name = "recurrence_assigned_to_ids", columnDefinition = "text")
+    private String recurrenceAssignedToIds;
 
     @PrePersist
     public void prePersist() {
@@ -134,4 +160,19 @@ public class TaskTemplateEntity {
     public void setUpdatedAt(OffsetDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    public boolean isRecurrenceEnabled() { return recurrenceEnabled; }
+    public void setRecurrenceEnabled(boolean recurrenceEnabled) { this.recurrenceEnabled = recurrenceEnabled; }
+    public RecurrenceFrequency getRecurrenceFrequency() { return recurrenceFrequency; }
+    public void setRecurrenceFrequency(RecurrenceFrequency recurrenceFrequency) { this.recurrenceFrequency = recurrenceFrequency; }
+    public String getRecurrenceDaysOfWeek() { return recurrenceDaysOfWeek; }
+    public void setRecurrenceDaysOfWeek(String recurrenceDaysOfWeek) { this.recurrenceDaysOfWeek = recurrenceDaysOfWeek; }
+    public LocalTime getRecurrenceTime() { return recurrenceTime; }
+    public void setRecurrenceTime(LocalTime recurrenceTime) { this.recurrenceTime = recurrenceTime; }
+    public LocalDate getRecurrenceStartDate() { return recurrenceStartDate; }
+    public void setRecurrenceStartDate(LocalDate recurrenceStartDate) { this.recurrenceStartDate = recurrenceStartDate; }
+    public LocalDate getRecurrenceEndDate() { return recurrenceEndDate; }
+    public void setRecurrenceEndDate(LocalDate recurrenceEndDate) { this.recurrenceEndDate = recurrenceEndDate; }
+    public String getRecurrenceAssignedToIds() { return recurrenceAssignedToIds; }
+    public void setRecurrenceAssignedToIds(String recurrenceAssignedToIds) { this.recurrenceAssignedToIds = recurrenceAssignedToIds; }
 }

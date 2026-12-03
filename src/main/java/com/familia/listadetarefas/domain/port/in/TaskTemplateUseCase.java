@@ -2,6 +2,7 @@ package com.familia.listadetarefas.domain.port.in;
 
 import com.familia.listadetarefas.domain.model.TaskTemplate;
 import com.familia.listadetarefas.domain.model.TaskTemplateUserStats;
+import com.familia.listadetarefas.domain.model.TaskRecurrence;
 import com.familia.listadetarefas.domain.model.User;
 
 import java.util.List;
@@ -18,4 +19,6 @@ public interface TaskTemplateUseCase {
 
     TaskTemplate atualizar(User quemEstaAgindo, UUID id, String tituloPadrao,
                            String descricaoPadrao, Integer pontosPadrao, String motivoAlteracao);
+
+    TaskTemplate configurarRecorrencia(User quemEstaAgindo, UUID id, TaskRecurrence recurrence);
 }

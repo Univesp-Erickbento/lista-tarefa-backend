@@ -1,3 +1,5 @@
 databaseChangeLog:
   - include:
       file: db/changelog/001-tarefas-parametros-historico.yaml
+  - include:
+      file: db/changelog/002-task-recurrence.yaml

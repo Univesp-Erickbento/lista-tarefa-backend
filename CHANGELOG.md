@@ -6,9 +6,16 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Não publicado]
 
+## [0.1.1] - 2026-12-03
+
 ### Adicionado
 - Histórico parametrizado de alterações em modelos de tarefas.
 - Atualização de parâmetros em modelos de tarefas.
+- Ocorrências individuais reutilizando modelos do catálogo.
+- Endpoint para criar ocorrências vinculadas a pessoas específicas.
+- Recorrência diária, semanal, mensal e anual configurável.
+- Scheduler com chave única para impedir duplicação de ocorrências.
+- Eventos locais para criação manual e geração recorrente de tarefas.
 
 ### Corrigido
 - Ajustes no fluxo de atualização e persistência de modelos de tarefas.
@@ -32,5 +39,6 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 ### Alterado
 - Ajustes gerais de implementação, persistência e regras de negócio.
 
-[Não publicado]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/compare/6094bed...HEAD
-[0.1.0]: https://github.com/Univesp-Erickbento/lista-tarefa-backend
+[Não publicado]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/compare/0.1.1...HEAD
+[0.1.1]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.1
+[0.1.0]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.0

@@ -3,6 +3,13 @@ package com.familia.listadetarefas.adapter.out.persistence.mapper;
 import com.familia.listadetarefas.adapter.out.persistence.entity.*;
 import com.familia.listadetarefas.domain.model.*;
 
+import java.time.DayOfWeek;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
 /**
  * Único lugar do sistema que sabe converter entre "entidade JPA" e
  * "modelo de domínio". Se um dia trocarmos JPA por outra tecnologia de
@@ -73,6 +80,34 @@ public final class PersistenceMapper {
         return entity;
     }
 
+    private static List<DayOfWeek> parseDays(String value) {
+        if (value == null || value.isBlank()) return new ArrayList<>();
+        return Arrays.stream(value.split(","))
+                .map(String::trim)
+                .filter(v -> !v.isEmpty())
+                .map(DayOfWeek::valueOf)
+                .toList();
+    }
+
+    private static String formatDays(List<DayOfWeek> days) {
+        if (days == null || days.isEmpty()) return null;
+        return days.stream().map(DayOfWeek::name).collect(Collectors.joining(","));
+    }
+
+    private static List<UUID> parseUuidList(String value) {
+        if (value == null || value.isBlank()) return new ArrayList<>();
+        return Arrays.stream(value.split(","))
+                .map(String::trim)
+                .filter(v -> !v.isEmpty())
+                .map(UUID::fromString)
+                .toList();
+    }
+
+    private static String formatUuidList(List<UUID> ids) {
+        if (ids == null || ids.isEmpty()) return null;
+        return ids.stream().map(UUID::toString).collect(Collectors.joining(","));
+    }
+
     // ---- TaskTemplate ----
 
     public static TaskTemplate toDomain(TaskTemplateEntity entity) {
@@ -88,6 +123,15 @@ public final class PersistenceMapper {
         template.setCreatedAt(entity.getCreatedAt());
         template.setUpdatedAt(entity.getUpdatedAt());
         template.setCodigo(entity.getCodigo());
+        TaskRecurrence recurrence = new TaskRecurrence();
+        recurrence.setEnabled(entity.isRecurrenceEnabled());
+        recurrence.setFrequency(entity.getRecurrenceFrequency());
+        recurrence.setDaysOfWeek(parseDays(entity.getRecurrenceDaysOfWeek()));
+        recurrence.setTime(entity.getRecurrenceTime());
+        recurrence.setStartDate(entity.getRecurrenceStartDate());
+        recurrence.setEndDate(entity.getRecurrenceEndDate());
+        recurrence.setAssignedToIds(parseUuidList(entity.getRecurrenceAssignedToIds()));
+        template.setRecurrence(recurrence);
         return template;
     }
 
@@ -101,6 +145,16 @@ public final class PersistenceMapper {
         entity.setPontosPadrao(domain.getPontosPadrao());
         entity.setAtivo(domain.isAtivo());
         entity.setCodigo(domain.getCodigo());
+        TaskRecurrence recurrence = domain.getRecurrence();
+        if (recurrence != null) {
+            entity.setRecurrenceEnabled(recurrence.isEnabled());
+            entity.setRecurrenceFrequency(recurrence.getFrequency());
+            entity.setRecurrenceDaysOfWeek(formatDays(recurrence.getDaysOfWeek()));
+            entity.setRecurrenceTime(recurrence.getTime());
+            entity.setRecurrenceStartDate(recurrence.getStartDate());
+            entity.setRecurrenceEndDate(recurrence.getEndDate());
+            entity.setRecurrenceAssignedToIds(formatUuidList(recurrence.getAssignedToIds()));
+        }
         return entity;
     }
 
@@ -126,6 +180,7 @@ public final class PersistenceMapper {
         task.setConcluidaEm(entity.getConcluidaEm());
         task.setCreatedAt(entity.getCreatedAt());
         task.setUpdatedAt(entity.getUpdatedAt());
+        task.setRecurrenceKey(entity.getRecurrenceKey());
         return task;
     }
 
@@ -147,6 +202,7 @@ public final class PersistenceMapper {
         entity.setAvaliadoPor(avaliadoPorEntity);
         entity.setAvaliadoEm(domain.getAvaliadoEm());
         entity.setConcluidaEm(domain.getConcluidaEm());
+        entity.setRecurrenceKey(domain.getRecurrenceKey());
         return entity;
     }
 

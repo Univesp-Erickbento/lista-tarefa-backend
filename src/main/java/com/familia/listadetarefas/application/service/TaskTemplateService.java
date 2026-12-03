@@ -5,6 +5,7 @@ import com.familia.listadetarefas.domain.exception.ResourceNotFoundException;
 import com.familia.listadetarefas.domain.model.TaskTemplate;
 import com.familia.listadetarefas.domain.model.TaskTemplateUserStats;
 import com.familia.listadetarefas.domain.model.User;
+import com.familia.listadetarefas.domain.model.TaskRecurrence;
 import com.familia.listadetarefas.domain.port.in.TaskTemplateUseCase;
 import com.familia.listadetarefas.domain.port.out.TaskTemplateRepository;
 import com.familia.listadetarefas.domain.port.out.TaskTemplateUserStatsRepository;
@@ -94,6 +95,40 @@ public class TaskTemplateService implements TaskTemplateUseCase {
             return taskTemplateRepository.save(template);
         } catch (DataIntegrityViolationException e) {
             throw new BusinessException("Não foi possível atualizar os parâmetros da tarefa");
+        }
+    }
+
+    @Override
+    @Transactional
+    public TaskTemplate configurarRecorrencia(User quemEstaAgindo, UUID id, TaskRecurrence recurrence) {
+        TaskTemplate template = taskTemplateRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Tarefa do catálogo não encontrada"));
+
+        if (!template.getFamily().getId().equals(quemEstaAgindo.getFamily().getId())) {
+            throw new ResourceNotFoundException("Tarefa do catálogo não encontrada nesta família");
+        }
+
+        if (recurrence.isEnabled()) {
+            if (recurrence.getFrequency() == null) {
+                throw new BusinessException("Informe a frequência da recorrência");
+            }
+            if (recurrence.getStartDate() == null) {
+                throw new BusinessException("Informe a data inicial da recorrência");
+            }
+            if (recurrence.getEndDate() != null && recurrence.getEndDate().isBefore(recurrence.getStartDate())) {
+                throw new BusinessException("A data final não pode ser anterior à data inicial");
+            }
+            if (recurrence.getFrequency() == com.familia.listadetarefas.domain.model.enums.RecurrenceFrequency.WEEKLY
+                    && (recurrence.getDaysOfWeek() == null || recurrence.getDaysOfWeek().isEmpty())) {
+                throw new BusinessException("Informe ao menos um dia da semana");
+            }
+        }
+
+        template.setRecurrence(recurrence);
+        try {
+            return taskTemplateRepository.save(template);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException("Não foi possível configurar a recorrência");
         }
     }
 }

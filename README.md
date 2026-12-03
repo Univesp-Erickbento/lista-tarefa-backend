@@ -149,6 +149,18 @@ As mudanças relevantes são registradas em [`CHANGELOG.md`](CHANGELOG.md).
 Antes de publicar uma versão, adicione os itens de **Não publicado** ao novo
 número da versão e mantenha a seção `[Não publicado]` vazia para futuras mudanças.
 
+## Ocorrências e recorrências
+
+Os modelos de tarefa permanecem reutilizáveis no catálogo. Cada criação gera
+uma ocorrência separada, associada a uma pessoa, data e status próprios.
+
+- `POST /task-templates/{id}/occurrences` cria uma ocorrência manualmente.
+- `PATCH /task-templates/{id}/recurrence` configura recorrência diária,
+  semanal, mensal ou anual.
+- Um campo `recurrenceKey` único impede a geração duplicada pelo scheduler.
+- Horário omitido usa o horário atual; responsável omitido usa o usuário que
+  criou a ocorrência.
+
 ## O que ainda falta (próximos passos sugeridos)
 
 - **Teste de arquitetura (ArchUnit)** — automatizar a verificação de que

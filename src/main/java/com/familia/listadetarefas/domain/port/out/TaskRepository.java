@@ -17,6 +17,7 @@ public interface TaskRepository {
     List<Task> historicoDoUsuario(UUID userId, OffsetDateTime desde);
 
     Task save(Task task);
+    boolean existsByRecurrenceKey(String recurrenceKey);
 
     void delete(Task task);
 }

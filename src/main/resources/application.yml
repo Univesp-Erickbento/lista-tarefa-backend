@@ -50,6 +50,8 @@ app:
   password-reset:
     expiration-minutes: ${PASSWORD_RESET_EXPIRATION_MINUTES:30}
 
+  recurrence-cron: ${TASK_RECURRENCE_CRON:0 5 * * * *}
+
 management:
   endpoints:
     web:

@@ -36,4 +36,6 @@ public interface TaskJpaRepository extends JpaRepository<TaskEntity, UUID> {
         ORDER BY t.avaliadoEm DESC
         """)
     List<TaskEntity> historicoDoUsuario(@Param("userId") UUID userId, @Param("desde") OffsetDateTime desde);
+
+    boolean existsByRecurrenceKey(String recurrenceKey);
 }

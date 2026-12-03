@@ -34,6 +34,7 @@ public class Task {
     private OffsetDateTime concluidaEm;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
+    private String recurrenceKey;
 
     public Task() {
         this.status = TaskStatus.PENDENTE;
@@ -220,5 +221,13 @@ public class Task {
 
     public void setUpdatedAt(OffsetDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getRecurrenceKey() {
+        return recurrenceKey;
+    }
+
+    public void setRecurrenceKey(String recurrenceKey) {
+        this.recurrenceKey = recurrenceKey;
     }
 }

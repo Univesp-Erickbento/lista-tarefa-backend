@@ -94,6 +94,11 @@ public class TaskRepositoryAdapter implements TaskRepository {
     }
 
     @Override
+    public boolean existsByRecurrenceKey(String recurrenceKey) {
+        return recurrenceKey != null && taskJpaRepository.existsByRecurrenceKey(recurrenceKey);
+    }
+
+    @Override
     public void delete(Task task) {
         taskJpaRepository.deleteById(task.getId());
     }

@@ -14,6 +14,8 @@ import com.familia.listadetarefas.domain.port.out.TaskTemplateRepository;
 import com.familia.listadetarefas.domain.port.out.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.familia.listadetarefas.application.event.TaskOccurrenceEvent;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -29,15 +31,17 @@ public class TaskService implements TaskUseCase {
     private final UserRepository userRepository;
     private final TaskHistoryRepository taskHistoryRepository;
     private final TaskHistoryRecorder taskHistoryRecorder;
+    private final ApplicationEventPublisher eventPublisher;
 
     public TaskService(TaskRepository taskRepository, TaskTemplateRepository taskTemplateRepository,
                         UserRepository userRepository, TaskHistoryRepository taskHistoryRepository,
-                        TaskHistoryRecorder taskHistoryRecorder) {
+                        TaskHistoryRecorder taskHistoryRecorder, ApplicationEventPublisher eventPublisher) {
         this.taskRepository = taskRepository;
         this.taskTemplateRepository = taskTemplateRepository;
         this.userRepository = userRepository;
         this.taskHistoryRepository = taskHistoryRepository;
         this.taskHistoryRecorder = taskHistoryRecorder;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -58,10 +62,14 @@ public class TaskService implements TaskUseCase {
         User assignedTo = userRepository.findById(assignedToId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário responsável não encontrado"));
 
-        Task task = Task.novaOcorrencia(template, quemEstaAgindo.getFamily(), horario, pontos, assignedTo, quemEstaAgindo);
+        OffsetDateTime horarioEfetivo = horario != null ? horario : OffsetDateTime.now();
+        Task task = Task.novaOcorrencia(template, quemEstaAgindo.getFamily(), horarioEfetivo, pontos, assignedTo, quemEstaAgindo);
 
         Task salva = taskRepository.save(task);
         taskHistoryRecorder.registrar(salva, "CRIADA", quemEstaAgindo);
+        eventPublisher.publishEvent(new TaskOccurrenceEvent(
+                "TaskOccurrenceCreated", salva.getId(), template.getId(), quemEstaAgindo.getFamily().getId(),
+                assignedTo.getId(), salva.getHorario(), OffsetDateTime.now(), null));
         return salva;
     }
 

@@ -3,6 +3,7 @@ package com.familia.listadetarefas;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 
 /**
@@ -15,6 +16,7 @@ import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServic
  * uma falsa sensação de que existe autenticação HTTP Basic ativa.
  */
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
+@EnableScheduling
 public class ListaTarefasApplication {
 
     public static void main(String[] args) {
