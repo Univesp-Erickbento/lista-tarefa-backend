@@ -105,7 +105,7 @@ VALUES (
 | Método | Rota | Descrição |
 |---|---|---|
 | POST | `/auth/login` | Login, retorna JWT |
-| GET | `/tasks?data=&status=&assignedTo=` | Lista tarefas com filtros |
+| GET | `/tasks?inicio=&fim=&status=&assignedTo=` | Lista tarefas por período ISO-8601. Mantém `data` como filtro legado UTC |
 | POST | `/tasks` | Cria tarefa (a partir de um item do catálogo) |
 | PUT | `/tasks/{id}` | Altera tarefa |
 | DELETE | `/tasks/{id}` | Exclui tarefa |
@@ -119,6 +119,16 @@ VALUES (
 | POST | `/users` | Adiciona membro da família |
 | GET | `/graus-parentesco` | Lista completa de graus (para dropdown) |
 | GET | `/ranking?periodo=semana\|mes` | Ranking de pontos |
+
+## Permissões e filtros de tarefas
+
+- Criar, editar, excluir e avaliar tarefas exige administrador.
+- Criar modelo no catálogo e adicionar membro exige administrador.
+- Concluir exige ser responsável da tarefa ou administrador.
+- Usuários só acessam dados da própria família.
+- Prefira `GET /tasks?inicio=...&fim=...` com instantes ISO-8601.
+- `inicio` é inclusivo e `fim` é exclusivo.
+- O parâmetro legado `data=YYYY-MM-DD` permanece disponível em UTC.
 
 ## Métricas para o Prometheus
 

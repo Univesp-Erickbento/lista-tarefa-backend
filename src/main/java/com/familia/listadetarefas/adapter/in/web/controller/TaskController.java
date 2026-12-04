@@ -12,6 +12,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,14 +27,28 @@ public class TaskController {
         this.taskUseCase = taskUseCase;
     }
 
+    /**
+     * Filtro de período: use inicio (inclusivo) e fim (exclusivo), ambos em ISO-8601 com
+     * offset, ex.: inicio=2026-11-28T03:00:00.000Z&fim=2026-11-29T03:00:00.000Z.
+     * Quem chama calcula "hoje" no fuso local e manda o intervalo já convertido.
+     *
+     * "data" (YYYY-MM-DD) continua aceito por compatibilidade, mas vale o dia inteiro em
+     * UTC - o que erra o "hoje" de quem está em outro fuso. Prefira inicio/fim.
+     */
     @GetMapping
     public List<TaskResponse> listar(
             @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime inicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime fim,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
             @RequestParam(required = false) TaskStatus status,
             @RequestParam(required = false) UUID assignedTo
     ) {
-        return taskUseCase.listar(principal.getDomainUser(), data, status, assignedTo).stream()
+        if (inicio == null && fim == null && data != null) {
+            inicio = data.atStartOfDay().atOffset(ZoneOffset.UTC);
+            fim = inicio.plusDays(1);
+        }
+        return taskUseCase.listar(principal.getDomainUser(), inicio, fim, status, assignedTo).stream()
                 .map(WebMapper::toResponse)
                 .toList();
     }
@@ -72,7 +88,10 @@ public class TaskController {
     }
 
     @GetMapping("/{id}/history")
-    public List<TaskHistoryResponse> historico(@PathVariable UUID id) {
-        return taskUseCase.historico(id).stream().map(WebMapper::toResponse).toList();
+    public List<TaskHistoryResponse> historico(@AuthenticationPrincipal UserPrincipal principal,
+                                                @PathVariable UUID id) {
+        return taskUseCase.historico(principal.getDomainUser(), id).stream()
+                .map(WebMapper::toResponse)
+                .toList();
     }
 }

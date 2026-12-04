@@ -1,7 +1,6 @@
 package com.familia.listadetarefas.adapter.out.persistence.repository;
 
 import com.familia.listadetarefas.adapter.out.persistence.entity.TaskEntity;
-import com.familia.listadetarefas.domain.model.enums.TaskStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,19 +11,26 @@ import java.util.UUID;
 
 public interface TaskJpaRepository extends JpaRepository<TaskEntity, UUID> {
 
-    @Query("""
-        SELECT t FROM TaskEntity t
-        WHERE t.family.id = :familyId
-          AND (:assignedToId IS NULL OR t.assignedTo.id = :assignedToId)
-          AND (:status IS NULL OR t.status = :status)
-          AND (:inicio IS NULL OR t.horario >= :inicio)
-          AND (:fim IS NULL OR t.horario < :fim)
+    /**
+     * SQL nativo de propósito: no Postgres, o padrão "(:p IS NULL OR coluna = :p)" costuma
+     * falhar quando o parâmetro é nulo ("could not determine data type of parameter") ou
+     * quando a coluna é um ENUM nativo ("operator does not exist: task_status = character
+     * varying"). O CAST explícito resolve os dois casos. status vai como texto.
+     */
+    @Query(value = """
+        SELECT t.*
+        FROM tasks t
+        WHERE t.family_id = :familyId
+          AND (CAST(:assignedToId AS uuid) IS NULL OR t.assigned_to_id = CAST(:assignedToId AS uuid))
+          AND (CAST(:status AS text) IS NULL OR CAST(t.status AS text) = CAST(:status AS text))
+          AND (CAST(:inicio AS timestamptz) IS NULL OR t.horario >= CAST(:inicio AS timestamptz))
+          AND (CAST(:fim AS timestamptz) IS NULL OR t.horario < CAST(:fim AS timestamptz))
         ORDER BY t.horario ASC
-        """)
+        """, nativeQuery = true)
     List<TaskEntity> buscarComFiltros(
             @Param("familyId") UUID familyId,
             @Param("assignedToId") UUID assignedToId,
-            @Param("status") TaskStatus status,
+            @Param("status") String status,
             @Param("inicio") OffsetDateTime inicio,
             @Param("fim") OffsetDateTime fim
     );

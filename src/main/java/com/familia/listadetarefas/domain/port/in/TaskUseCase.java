@@ -6,20 +6,23 @@ import com.familia.listadetarefas.domain.model.User;
 import com.familia.listadetarefas.domain.model.enums.AvaliacaoTipo;
 import com.familia.listadetarefas.domain.model.enums.TaskStatus;
 
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
 /**
- * Todos os métodos recebem "quemEstaAgindo" (User) explicitamente, em vez
- * de a implementação ir buscar isso sozinha no SecurityContextHolder do
- * Spring. É esse detalhe que mantém a camada de aplicação sem saber que
- * existe HTTP/sessão/JWT por trás de quem a está chamando.
+ * Todos os métodos recebem "quemEstaAgindo" (User) explicitamente, em vez de a
+ * implementação ir buscar isso sozinha no SecurityContextHolder do Spring.
  */
 public interface TaskUseCase {
 
-    List<Task> listar(User quemEstaAgindo, LocalDate data, TaskStatus status, UUID assignedToId);
+    /**
+     * inicio (inclusivo) e fim (exclusivo) são INSTANTES (com offset). Quem chama é que
+     * sabe qual é "hoje" no fuso da pessoa e manda o intervalo já convertido. Qualquer
+     * um dos dois pode ser null (intervalo aberto).
+     */
+    List<Task> listar(User quemEstaAgindo, OffsetDateTime inicio, OffsetDateTime fim,
+                       TaskStatus status, UUID assignedToId);
 
     Task criar(User quemEstaAgindo, UUID taskTemplateId, OffsetDateTime horario, UUID assignedToId, Integer pontos);
 
@@ -32,5 +35,5 @@ public interface TaskUseCase {
 
     Task avaliar(User quemEstaAgindo, UUID taskId, AvaliacaoTipo avaliacao);
 
-    List<TaskHistory> historico(UUID taskId);
+    List<TaskHistory> historico(User quemEstaAgindo, UUID taskId);
 }

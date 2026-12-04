@@ -12,12 +12,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
 
 @Component
 public class TaskRepositoryAdapter implements TaskRepository {
@@ -26,9 +20,6 @@ public class TaskRepositoryAdapter implements TaskRepository {
     private final TaskTemplateJpaRepository taskTemplateJpaRepository;
     private final FamilyJpaRepository familyJpaRepository;
     private final UserJpaRepository userJpaRepository;
-
-    @PersistenceContext
-    private EntityManager entityManager;
 
     public TaskRepositoryAdapter(TaskJpaRepository taskJpaRepository, TaskTemplateJpaRepository taskTemplateJpaRepository,
                                   FamilyJpaRepository familyJpaRepository, UserJpaRepository userJpaRepository) {
@@ -45,29 +36,8 @@ public class TaskRepositoryAdapter implements TaskRepository {
 
     @Override
     public List<Task> search(UUID familyId, UUID assignedToId, TaskStatus status, OffsetDateTime inicio, OffsetDateTime fim) {
-        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaQuery<TaskEntity> query = cb.createQuery(TaskEntity.class);
-        Root<TaskEntity> root = query.from(TaskEntity.class);
-        java.util.ArrayList<Predicate> predicates = new java.util.ArrayList<>();
-
-        predicates.add(cb.equal(root.get("family").get("id"), familyId));
-        if (assignedToId != null) {
-            predicates.add(cb.equal(root.get("assignedTo").get("id"), assignedToId));
-        }
-        if (status != null) {
-            predicates.add(cb.equal(root.get("status"), status));
-        }
-        if (inicio != null) {
-            predicates.add(cb.greaterThanOrEqualTo(root.get("horario"), inicio));
-        }
-        if (fim != null) {
-            predicates.add(cb.lessThan(root.get("horario"), fim));
-        }
-
-        query.select(root).where(predicates.toArray(new Predicate[0]))
-                .orderBy(cb.asc(root.get("horario")));
-
-        return entityManager.createQuery(query).getResultList().stream()
+        String statusTexto = status != null ? status.name() : null;
+        return taskJpaRepository.buscarComFiltros(familyId, assignedToId, statusTexto, inicio, fim).stream()
                 .map(PersistenceMapper::toDomain)
                 .toList();
     }

@@ -43,8 +43,9 @@ public class TaskTemplateController {
     }
 
     @GetMapping("/{id}/stats")
-    public List<TemplateUserStatsResponse> estatisticas(@PathVariable UUID id) {
-        return taskTemplateUseCase.estatisticasPorPessoa(id).stream()
+    public List<TemplateUserStatsResponse> estatisticas(@AuthenticationPrincipal UserPrincipal principal,
+                                                         @PathVariable UUID id) {
+        return taskTemplateUseCase.estatisticasPorPessoa(principal.getDomainUser(), id).stream()
                 .map(WebMapper::toResponse)
                 .toList();
     }
@@ -83,7 +84,8 @@ public class TaskTemplateController {
         UUID assignedToId = request.assignedToId() != null
                 ? request.assignedToId()
                 : principal.getDomainUser().getId();
-        var task = taskUseCase.criar(principal.getDomainUser(), id, request.horario(), assignedToId, request.pontos());
+        var task = taskUseCase.criar(principal.getDomainUser(), id, request.horario(),
+                assignedToId, request.pontos());
         return WebMapper.toResponse(task);
     }
 }

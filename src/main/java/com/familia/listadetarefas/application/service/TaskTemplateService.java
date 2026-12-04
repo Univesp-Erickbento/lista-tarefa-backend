@@ -6,6 +6,7 @@ import com.familia.listadetarefas.domain.model.TaskTemplate;
 import com.familia.listadetarefas.domain.model.TaskTemplateUserStats;
 import com.familia.listadetarefas.domain.model.User;
 import com.familia.listadetarefas.domain.model.TaskRecurrence;
+import com.familia.listadetarefas.domain.model.enums.RecurrenceFrequency;
 import com.familia.listadetarefas.domain.port.in.TaskTemplateUseCase;
 import com.familia.listadetarefas.domain.port.out.TaskTemplateRepository;
 import com.familia.listadetarefas.domain.port.out.TaskTemplateUserStatsRepository;
@@ -34,16 +35,18 @@ public class TaskTemplateService implements TaskTemplateUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public List<TaskTemplate> listarCatalogo(User quemEstaAgindo) {
-        return taskTemplateRepository.findByFamilyIdAndAtivoTrue(quemEstaAgindo.getFamily().getId());
+    public List<TaskTemplate> listarCatalogo(User ator) {
+        return taskTemplateRepository.findByFamilyIdAndAtivoTrue(ator.getFamily().getId());
     }
 
     @Override
     @Transactional
-    public TaskTemplate criar(User quemEstaAgindo, String tituloPadrao, String descricaoPadrao,
+    public TaskTemplate criar(User ator, String tituloPadrao, String descricaoPadrao,
                                String categoria, Integer pontosPadrao) {
+        Autorizacao.exigirAdministrador(ator);
+
         TaskTemplate template = new TaskTemplate();
-        template.setFamily(quemEstaAgindo.getFamily());
+        template.setFamily(ator.getFamily());
         template.setTituloPadrao(tituloPadrao);
         template.setDescricaoPadrao(descricaoPadrao);
         template.setCategoria(categoria);
@@ -59,33 +62,31 @@ public class TaskTemplateService implements TaskTemplateUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public List<TaskTemplateUserStats> estatisticasPorPessoa(UUID taskTemplateId) {
-        if (!taskTemplateRepository.existsById(taskTemplateId)) {
-            throw new ResourceNotFoundException("Tarefa do catálogo não encontrada");
-        }
+    public List<TaskTemplateUserStats> estatisticasPorPessoa(User ator, UUID taskTemplateId) {
+        taskTemplateRepository.findById(taskTemplateId)
+                .filter(t -> Autorizacao.mesmaFamilia(ator, t.getFamily()))
+                .orElseThrow(() -> new ResourceNotFoundException("Tarefa do catálogo não encontrada"));
+
         return statsRepository.findByTaskTemplateId(taskTemplateId);
     }
 
     @Override
     @Transactional
-    public TaskTemplate atualizar(User quemEstaAgindo, UUID id, String tituloPadrao,
+    public TaskTemplate atualizar(User ator, UUID id, String tituloPadrao,
                                   String descricaoPadrao, Integer pontosPadrao,
                                   String motivoAlteracao) {
-        TaskTemplate template = taskTemplateRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Tarefa do catálogo não encontrada"));
+        Autorizacao.exigirAdministrador(ator);
 
-        if (!template.getFamily().getId().equals(quemEstaAgindo.getFamily().getId())) {
-            throw new ResourceNotFoundException("Tarefa do catálogo não encontrada nesta família");
-        }
+        TaskTemplate template = taskTemplateRepository.findById(id)
+                .filter(t -> Autorizacao.mesmaFamilia(ator, t.getFamily()))
+                .orElseThrow(() -> new ResourceNotFoundException("Tarefa do catálogo não encontrada"));
 
         jdbcTemplate.queryForObject(
                 "select set_config('app.current_user_id', ?, true)",
-                String.class,
-                quemEstaAgindo.getId().toString());
+                String.class, ator.getId().toString());
         jdbcTemplate.queryForObject(
                 "select set_config('app.motivo_alteracao', ?, true)",
-                String.class,
-                motivoAlteracao == null ? "" : motivoAlteracao);
+                String.class, motivoAlteracao == null ? "" : motivoAlteracao);
 
         if (tituloPadrao != null) template.setTituloPadrao(tituloPadrao);
         if (descricaoPadrao != null) template.setDescricaoPadrao(descricaoPadrao);
@@ -100,13 +101,12 @@ public class TaskTemplateService implements TaskTemplateUseCase {
 
     @Override
     @Transactional
-    public TaskTemplate configurarRecorrencia(User quemEstaAgindo, UUID id, TaskRecurrence recurrence) {
-        TaskTemplate template = taskTemplateRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Tarefa do catálogo não encontrada"));
+    public TaskTemplate configurarRecorrencia(User ator, UUID id, TaskRecurrence recurrence) {
+        Autorizacao.exigirAdministrador(ator);
 
-        if (!template.getFamily().getId().equals(quemEstaAgindo.getFamily().getId())) {
-            throw new ResourceNotFoundException("Tarefa do catálogo não encontrada nesta família");
-        }
+        TaskTemplate template = taskTemplateRepository.findById(id)
+                .filter(t -> Autorizacao.mesmaFamilia(ator, t.getFamily()))
+                .orElseThrow(() -> new ResourceNotFoundException("Tarefa do catálogo não encontrada"));
 
         if (recurrence.isEnabled()) {
             if (recurrence.getFrequency() == null) {
@@ -118,17 +118,13 @@ public class TaskTemplateService implements TaskTemplateUseCase {
             if (recurrence.getEndDate() != null && recurrence.getEndDate().isBefore(recurrence.getStartDate())) {
                 throw new BusinessException("A data final não pode ser anterior à data inicial");
             }
-            if (recurrence.getFrequency() == com.familia.listadetarefas.domain.model.enums.RecurrenceFrequency.WEEKLY
+            if (recurrence.getFrequency() == RecurrenceFrequency.WEEKLY
                     && (recurrence.getDaysOfWeek() == null || recurrence.getDaysOfWeek().isEmpty())) {
                 throw new BusinessException("Informe ao menos um dia da semana");
             }
         }
 
         template.setRecurrence(recurrence);
-        try {
-            return taskTemplateRepository.save(template);
-        } catch (DataIntegrityViolationException e) {
-            throw new BusinessException("Não foi possível configurar a recorrência");
-        }
+        return taskTemplateRepository.save(template);
     }
 }

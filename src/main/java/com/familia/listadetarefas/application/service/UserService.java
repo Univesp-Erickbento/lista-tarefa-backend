@@ -28,19 +28,21 @@ public class UserService implements UserUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public List<User> listarFamilia(User quemEstaAgindo) {
-        return userRepository.findByFamilyId(quemEstaAgindo.getFamily().getId());
+    public List<User> listarFamilia(User ator) {
+        return userRepository.findByFamilyId(ator.getFamily().getId());
     }
 
     @Override
     @Transactional
-    public User adicionarMembro(User quemEstaAgindo, String nome, String email, String senha,
+    public User adicionarMembro(User ator, String nome, String email, String senha,
                                  Short grauParentescoId, boolean podeGerenciarTarefas) {
+        Autorizacao.exigirAdministrador(ator);
+
         GrauParentesco grau = grauParentescoRepository.findById(grauParentescoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Grau de parentesco não encontrado"));
 
         User novo = new User();
-        novo.setFamily(quemEstaAgindo.getFamily());
+        novo.setFamily(ator.getFamily());
         novo.setNome(nome);
         novo.setEmail(email);
         novo.setGrauParentesco(grau);
