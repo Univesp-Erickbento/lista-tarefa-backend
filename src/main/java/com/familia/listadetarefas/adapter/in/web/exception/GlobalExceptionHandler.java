@@ -1,5 +1,6 @@
 package com.familia.listadetarefas.adapter.in.web.exception;
 
+import com.familia.listadetarefas.domain.exception.BadRequestException;
 import com.familia.listadetarefas.domain.exception.BusinessException;
 import com.familia.listadetarefas.domain.exception.CredenciaisInvalidasException;
 import com.familia.listadetarefas.domain.exception.ResourceNotFoundException;
@@ -24,6 +25,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Object> handleNotFound(ResourceNotFoundException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<Object> handleBadRequest(BadRequestException ex) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     @ExceptionHandler(BusinessException.class)

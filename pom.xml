@@ -13,7 +13,7 @@
 
     <groupId>com.familia</groupId>
     <artifactId>lista-tarefas-api</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
     <name>lista-tarefas-api</name>
     <description>API - Lista de Tarefas da família</description>
 

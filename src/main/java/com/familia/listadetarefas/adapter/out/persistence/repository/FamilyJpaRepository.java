@@ -10,4 +10,5 @@ import java.util.UUID;
 public interface FamilyJpaRepository extends JpaRepository<FamilyEntity, UUID> {
     List<FamilyEntity> findByParentFamilyId(UUID parentFamilyId);
     Optional<FamilyEntity> findByCodigoConvite(String codigoConvite);
+    Optional<FamilyEntity> findByCodigoConviteIgnoreCase(String codigoConvite);
 }

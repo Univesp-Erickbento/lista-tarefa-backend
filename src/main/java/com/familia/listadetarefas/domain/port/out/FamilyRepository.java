@@ -17,4 +17,5 @@ public interface FamilyRepository {
     List<Family> findAll();
     List<Family> findByParentFamilyId(UUID parentFamilyId);
     Optional<Family> findByCodigoConvite(String codigoConvite);
+    Optional<Family> findByCodigoConviteIgnoreCase(String codigoConvite);
 }

@@ -48,4 +48,10 @@ public class FamilyRepositoryAdapter implements FamilyRepository {
     public Optional<Family> findByCodigoConvite(String codigoConvite) {
         return jpaRepository.findByCodigoConvite(codigoConvite).map(PersistenceMapper::toDomain);
     }
+
+    @Override
+    public Optional<Family> findByCodigoConviteIgnoreCase(String codigoConvite) {
+        return jpaRepository.findByCodigoConviteIgnoreCase(codigoConvite)
+                .map(PersistenceMapper::toDomain);
+    }
 }

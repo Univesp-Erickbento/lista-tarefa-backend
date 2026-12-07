@@ -6,6 +6,18 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Não publicado]
 
+## [0.1.2] - 2026-12-07
+
+### Adicionado
+- Novo endpoint para vincular uma família existente como ramo por código identificador.
+- DTO dedicado para solicitação e resposta do vínculo de ramo.
+- Validação de administrador, família existente, auto-vínculo, ciclos hierárquicos e vínculo duplicado.
+- Busca de família por código sem considerar espaços extras ou diferenças entre maiúsculas e minúsculas.
+- Testes unitários para os principais cenários de vinculação de ramos.
+
+### Alterado
+- Exceções de requisição inválida passam a retornar HTTP 400 pelo tratamento global da API.
+
 ## [0.1.1] - 2026-12-03
 
 ### Adicionado
@@ -39,6 +51,7 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 ### Alterado
 - Ajustes gerais de implementação, persistência e regras de negócio.
 
-[Não publicado]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/compare/0.1.1...HEAD
+[Não publicado]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/compare/0.1.2...HEAD
+[0.1.2]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.2
 [0.1.1]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.1
 [0.1.0]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.0
