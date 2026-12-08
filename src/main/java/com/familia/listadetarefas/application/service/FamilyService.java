@@ -99,18 +99,19 @@ public class FamilyService implements FamilyUseCase {
     }
 
     private boolean formaCiclo(UUID familiaPaiId, UUID familiaRamoId) {
-        UUID atual = familiaPaiId;
         Set<UUID> visitados = new HashSet<>();
-        while (atual != null && visitados.add(atual)) {
-            if (atual.equals(familiaRamoId)) {
-                return true;
-            }
-            Family atualFamily = familyRepository.findById(atual).orElse(null);
-            if (atualFamily == null) {
-                break;
-            }
-            atual = atualFamily.getParentFamilyId();
+        return verificaDescendente(familiaPaiId, familiaRamoId, visitados);
+    }
+
+    private boolean verificaDescendente(UUID atualId, UUID familiaRamoId, Set<UUID> visitados) {
+        if (atualId == null || !visitados.add(atualId)) {
+            return false;
         }
-        return false;
+        if (atualId.equals(familiaRamoId)) {
+            return true;
+        }
+        return familyRepository.findByParentFamilyId(atualId).stream()
+                .map(Family::getId)
+                .anyMatch(descendenteId -> verificaDescendente(descendenteId, familiaRamoId, visitados));
     }
 }

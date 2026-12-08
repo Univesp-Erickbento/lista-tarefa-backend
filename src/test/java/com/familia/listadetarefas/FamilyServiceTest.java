@@ -28,7 +28,7 @@ class FamilyServiceTest {
         when(repository.findById(parentId)).thenReturn(Optional.of(parent));
         when(repository.findByCodigoConviteIgnoreCase("FAM-8634C1A9")).thenReturn(Optional.of(branch));
         when(repository.save(branch)).thenReturn(branch);
-        when(repository.findByParentFamilyId(parentId)).thenReturn(List.of(branch));
+        when(repository.findByParentFamilyId(parentId)).thenReturn(List.of(), List.of(branch));
 
         User admin = adminIn(parent);
         List<Family> result = new FamilyService(repository)
