@@ -11,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -35,6 +36,12 @@ public class FamilyManagementController {
                 .toList();
     }
 
+    @GetMapping({"/families/by-code", "/api/familias/by-code", "/api/familias/buscar-codigo"})
+    public FamilyResponse buscarPorCodigo(@RequestParam("codigo") String codigo,
+                                          @AuthenticationPrincipal UserPrincipal principal) {
+        return toResponse(familyUseCase.buscarPorCodigo(codigo, principal.getDomainUser()));
+    }
+
     @GetMapping({"/families/{familyId}", "/api/familias/{familyId}"})
     public FamilyResponse buscar(@PathVariable UUID familyId,
                                  @AuthenticationPrincipal UserPrincipal principal) {
@@ -46,7 +53,7 @@ public class FamilyManagementController {
                                  @Valid @RequestBody FamilyUpdateRequest request,
                                  @AuthenticationPrincipal UserPrincipal principal) {
         Family atualizada = familyUseCase.editar(
-                familyId, request.nome(), request.endereco(), principal.getDomainUser());
+                familyId, request.nome(), request.endereco(), request.rotuloRamo(), principal.getDomainUser());
         return toResponse(atualizada);
     }
 
@@ -60,7 +67,7 @@ public class FamilyManagementController {
     private FamilyResponse toResponse(Family family) {
         return new FamilyResponse(
                 family.getId(), family.getNome(), family.getEndereco(), family.getCodigoConvite(),
-                family.getTipo(), family.getParentFamilyId(), family.getCreatedAt()
+                family.getTipo(), family.getParentFamilyId(), family.getCreatedAt(), family.getRotuloRamo()
         );
     }
 }

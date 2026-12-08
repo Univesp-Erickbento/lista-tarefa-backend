@@ -69,7 +69,7 @@ public class FamilyController {
     private FamilyResponse toResponse(Family family) {
         return new FamilyResponse(
                 family.getId(), family.getNome(), family.getEndereco(), family.getCodigoConvite(),
-                family.getTipo(), family.getParentFamilyId(), family.getCreatedAt()
+                family.getTipo(), family.getParentFamilyId(), family.getCreatedAt(), family.getRotuloRamo()
         );
     }
 }

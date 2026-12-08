@@ -36,7 +36,7 @@ public class FamilyLinkController {
             @AuthenticationPrincipal UserPrincipal principal) {
 
         List<Family> estrutura = familyUseCase.vincularRamoExistente(
-                familiaPaiId, request.codigoRamo(), principal.getDomainUser());
+                familiaPaiId, request.codigoRamo(), request.rotuloRamo(), principal.getDomainUser());
 
         FamilyResponse principalResponse = toResponse(estrutura.getFirst());
         List<FamilyResponse> ramos = new ArrayList<>();
@@ -49,7 +49,7 @@ public class FamilyLinkController {
     private FamilyResponse toResponse(Family family) {
         return new FamilyResponse(
                 family.getId(), family.getNome(), family.getEndereco(), family.getCodigoConvite(),
-                family.getTipo(), family.getParentFamilyId(), family.getCreatedAt()
+                family.getTipo(), family.getParentFamilyId(), family.getCreatedAt(), family.getRotuloRamo()
         );
     }
 }

@@ -16,6 +16,7 @@ public class Family {
     private String codigoConvite;
     private String tipo;
     private UUID parentFamilyId;
+    private String rotuloRamo;
 
     public Family() {
     }
@@ -90,5 +91,13 @@ public class Family {
 
     public void setParentFamilyId(UUID parentFamilyId) {
         this.parentFamilyId = parentFamilyId;
+    }
+
+    public String getRotuloRamo() {
+        return rotuloRamo;
+    }
+
+    public void setRotuloRamo(String rotuloRamo) {
+        this.rotuloRamo = rotuloRamo;
     }
 }

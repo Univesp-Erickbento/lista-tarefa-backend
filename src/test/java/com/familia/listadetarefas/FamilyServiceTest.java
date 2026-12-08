@@ -85,6 +85,42 @@ class FamilyServiceTest {
     }
 
     @Test
+    void buscaFamiliaPeloCodigoParaPrevia() {
+        FamilyRepository repository = mock(FamilyRepository.class);
+        Family branch = family(UUID.randomUUID(), null, "PRINCIPAL", "FAM-SILVA");
+        branch.setEndereco("Rua das Flores, 10");
+        when(repository.findByCodigoConviteIgnoreCase("fam-silva")).thenReturn(Optional.of(branch));
+
+        Family encontrada = new FamilyService(repository)
+                .buscarPorCodigo("  fam-silva  ", adminIn(family(UUID.randomUUID(), null, "PRINCIPAL", "FAM-OTHER")));
+
+        assertEquals("FAM-SILVA", encontrada.getCodigoConvite());
+        assertEquals("Rua das Flores, 10", encontrada.getEndereco());
+    }
+
+    @Test
+    void vinculaRamoMantendoNomeERotuloSeparado() {
+        FamilyRepository repository = mock(FamilyRepository.class);
+        UUID parentId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        Family parent = family(parentId, null, "PRINCIPAL", "FAM-PARENT");
+        Family branch = family(branchId, null, "PRINCIPAL", "FAM-SILVA");
+        branch.setNome("Família Silva");
+
+        when(repository.findById(parentId)).thenReturn(Optional.of(parent));
+        when(repository.findByCodigoConviteIgnoreCase("FAM-SILVA")).thenReturn(Optional.of(branch));
+        when(repository.save(branch)).thenReturn(branch);
+        when(repository.findByParentFamilyId(parentId)).thenReturn(List.of());
+
+        new FamilyService(repository).vincularRamoExistente(
+                parentId, "FAM-SILVA", "Vizinho", adminIn(parent));
+
+        assertEquals("Família Silva", branch.getNome());
+        assertEquals("Vizinho", branch.getRotuloRamo());
+        assertEquals(parentId, branch.getParentFamilyId());
+    }
+
+    @Test
     void listaEBuscaFamiliaDaEstruturaAutorizada() {
         FamilyRepository repository = mock(FamilyRepository.class);
         UUID parentId = UUID.randomUUID();

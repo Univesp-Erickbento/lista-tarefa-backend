@@ -35,7 +35,8 @@ public class FamilyService implements FamilyUseCase {
 
     @Override
     @Transactional
-    public List<Family> vincularRamoExistente(UUID familiaPaiId, String codigoRamo, User usuarioAutenticado) {
+    public List<Family> vincularRamoExistente(UUID familiaPaiId, String codigoRamo,
+                                               String rotuloRamo, User usuarioAutenticado) {
         Family familiaPaiInformada = familyRepository.findById(familiaPaiId)
                 .orElseThrow(() -> new ResourceNotFoundException("Família principal não encontrada"));
 
@@ -79,6 +80,7 @@ public class FamilyService implements FamilyUseCase {
         }
 
         familiaRamo.setParentFamilyId(familiaPaiPrincipalId);
+        familiaRamo.setRotuloRamo(normalizarRotulo(rotuloRamo));
         Family ramoAtualizado = familyRepository.save(familiaRamo);
 
         Family familiaPrincipal = familyRepository.findById(familiaPaiPrincipalId)
@@ -108,6 +110,27 @@ public class FamilyService implements FamilyUseCase {
         return resultado;
     }
 
+    public List<Family> vincularRamoExistente(UUID familiaPaiId, String codigoRamo,
+                                               User usuarioAutenticado) {
+        return vincularRamoExistente(familiaPaiId, codigoRamo, null, usuarioAutenticado);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Family buscarPorCodigo(String codigoRamo, User usuarioAutenticado) {
+        validarAdministrador(usuarioAutenticado);
+        String codigoNormalizado = codigoRamo == null ? "" : codigoRamo.trim();
+        if (codigoNormalizado.isEmpty()) {
+            throw new BadRequestException("O código da família é obrigatório");
+        }
+        return familyRepository.findByCodigoConviteIgnoreCase(codigoNormalizado)
+                .or(() -> familyRepository.findAll().stream()
+                        .filter(f -> f.getCodigoConvite() != null
+                                && f.getCodigoConvite().trim().equalsIgnoreCase(codigoNormalizado))
+                        .findFirst())
+                .orElseThrow(() -> new ResourceNotFoundException("Família não encontrada pelo código informado"));
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Family buscar(UUID familyId, User usuarioAutenticado) {
@@ -120,7 +143,8 @@ public class FamilyService implements FamilyUseCase {
 
     @Override
     @Transactional
-    public Family editar(UUID familyId, String nome, String endereco, User usuarioAutenticado) {
+    public Family editar(UUID familyId, String nome, String endereco,
+                         String rotuloRamo, User usuarioAutenticado) {
         validarAdministrador(usuarioAutenticado);
         Family family = familyRepository.findById(familyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Família ou ramo não encontrado"));
@@ -135,6 +159,9 @@ public class FamilyService implements FamilyUseCase {
         }
         if (endereco != null) {
             family.setEndereco(endereco.trim().isEmpty() ? null : endereco.trim());
+        }
+        if (rotuloRamo != null) {
+            family.setRotuloRamo(normalizarRotulo(rotuloRamo));
         }
         return familyRepository.save(family);
     }
@@ -155,6 +182,21 @@ public class FamilyService implements FamilyUseCase {
             throw new BadRequestException("Não é possível excluir uma família ou ramo que possui membros cadastrados");
         }
         familyRepository.deleteById(familyId);
+    }
+
+    public Family editar(UUID familyId, String nome, String endereco,
+                         User usuarioAutenticado) {
+        return editar(familyId, nome, endereco, null, usuarioAutenticado);
+    }
+
+    private String normalizarRotulo(String rotuloRamo) {
+        if (rotuloRamo == null) return null;
+        String normalizado = rotuloRamo.trim();
+        if (normalizado.isEmpty()) return null;
+        if (normalizado.length() > 50) {
+            throw new BadRequestException("O rótulo deve ter no máximo 50 caracteres");
+        }
+        return normalizado;
     }
 
     private void validarAdministrador(User usuarioAutenticado) {

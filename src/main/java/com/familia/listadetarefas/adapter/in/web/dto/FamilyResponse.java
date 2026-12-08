@@ -10,5 +10,6 @@ public record FamilyResponse(
         String codigoConvite,
         String tipo,
         UUID parentFamilyId,
-        OffsetDateTime createdAt
+        OffsetDateTime createdAt,
+        String rotuloRamo
 ) {}

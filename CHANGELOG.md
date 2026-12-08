@@ -6,6 +6,14 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Não publicado]
 
+## [0.1.4] - 2026-12-08
+
+### Adicionado
+- Busca de família pelo código identificador para prévia antes da vinculação.
+- Campo opcional `rotuloRamo` para identificar o relacionamento do ramo.
+- Persistência do rótulo ao vincular ou editar uma família/ramo.
+- Resposta de famílias e ramos agora inclui `rotuloRamo`.
+
 ## [0.1.3] - 2026-12-07
 
 ### Adicionado
@@ -59,7 +67,8 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 ### Alterado
 - Ajustes gerais de implementação, persistência e regras de negócio.
 
-[Não publicado]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/compare/0.1.3...HEAD
+[Não publicado]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/compare/0.1.4...HEAD
+[0.1.4]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.4
 [0.1.3]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.3
 [0.1.2]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.2
 [0.1.1]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.1

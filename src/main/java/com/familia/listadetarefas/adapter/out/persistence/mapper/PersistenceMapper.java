@@ -30,6 +30,7 @@ public final class PersistenceMapper {
         family.setCodigoConvite(entity.getCodigoConvite());
         family.setTipo(entity.getTipo());
         family.setParentFamilyId(entity.getParentFamilyId());
+        family.setRotuloRamo(entity.getRotuloRamo());
         return family;
     }
 
@@ -41,6 +42,7 @@ public final class PersistenceMapper {
         entity.setCodigoConvite(domain.getCodigoConvite());
         entity.setTipo(domain.getTipo());
         entity.setParentFamilyId(domain.getParentFamilyId());
+        entity.setRotuloRamo(domain.getRotuloRamo());
         return entity;
     }
 

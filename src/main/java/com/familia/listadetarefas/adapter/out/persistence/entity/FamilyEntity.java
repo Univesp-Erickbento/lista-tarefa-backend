@@ -38,6 +38,9 @@ public class FamilyEntity {
     @Column(name = "parent_family_id")
     private UUID parentFamilyId;
 
+    @Column(name = "rotulo_ramo", length = 50)
+    private String rotuloRamo;
+
     public UUID getId() {
         return id;
     }
@@ -92,5 +95,13 @@ public class FamilyEntity {
 
     public void setParentFamilyId(UUID parentFamilyId) {
         this.parentFamilyId = parentFamilyId;
+    }
+
+    public String getRotuloRamo() {
+        return rotuloRamo;
+    }
+
+    public void setRotuloRamo(String rotuloRamo) {
+        this.rotuloRamo = rotuloRamo;
     }
 }
