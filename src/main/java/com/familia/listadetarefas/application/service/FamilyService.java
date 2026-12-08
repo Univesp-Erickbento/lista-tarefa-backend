@@ -6,6 +6,8 @@ import com.familia.listadetarefas.domain.model.Family;
 import com.familia.listadetarefas.domain.model.User;
 import com.familia.listadetarefas.domain.port.in.FamilyUseCase;
 import com.familia.listadetarefas.domain.port.out.FamilyRepository;
+import com.familia.listadetarefas.domain.port.out.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,9 +21,16 @@ import java.util.UUID;
 public class FamilyService implements FamilyUseCase {
 
     private final FamilyRepository familyRepository;
+    private final UserRepository userRepository;
 
     public FamilyService(FamilyRepository familyRepository) {
+        this(familyRepository, null);
+    }
+
+    @Autowired
+    public FamilyService(FamilyRepository familyRepository, UserRepository userRepository) {
         this.familyRepository = familyRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -86,6 +95,80 @@ public class FamilyService implements FamilyUseCase {
         }
         estrutura.addAll(ramos);
         return estrutura;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Family> listarTodas(User usuarioAutenticado) {
+        validarAdministrador(usuarioAutenticado);
+        UUID principalId = raiz(usuarioAutenticado.getFamily());
+        List<Family> resultado = new ArrayList<>();
+        familyRepository.findById(principalId).ifPresent(resultado::add);
+        resultado.addAll(familyRepository.findByParentFamilyId(principalId));
+        return resultado;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Family buscar(UUID familyId, User usuarioAutenticado) {
+        validarAdministrador(usuarioAutenticado);
+        Family family = familyRepository.findById(familyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Família ou ramo não encontrado"));
+        validarPertencimento(family, usuarioAutenticado);
+        return family;
+    }
+
+    @Override
+    @Transactional
+    public Family editar(UUID familyId, String nome, String endereco, User usuarioAutenticado) {
+        validarAdministrador(usuarioAutenticado);
+        Family family = familyRepository.findById(familyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Família ou ramo não encontrado"));
+        validarPertencimento(family, usuarioAutenticado);
+
+        if (nome != null) {
+            String nomeNormalizado = nome.trim();
+            if (nomeNormalizado.isEmpty()) {
+                throw new BadRequestException("O nome não pode ficar vazio");
+            }
+            family.setNome(nomeNormalizado);
+        }
+        if (endereco != null) {
+            family.setEndereco(endereco.trim().isEmpty() ? null : endereco.trim());
+        }
+        return familyRepository.save(family);
+    }
+
+    @Override
+    @Transactional
+    public void excluir(UUID familyId, User usuarioAutenticado) {
+        validarAdministrador(usuarioAutenticado);
+        Family family = familyRepository.findById(familyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Família ou ramo não encontrado"));
+        validarPertencimento(family, usuarioAutenticado);
+
+        List<Family> descendentes = familyRepository.findByParentFamilyId(familyId);
+        if (!descendentes.isEmpty()) {
+            throw new BadRequestException("Não é possível excluir uma família ou ramo que possui ramos vinculados");
+        }
+        if (userRepository != null && !userRepository.findByFamilyId(familyId).isEmpty()) {
+            throw new BadRequestException("Não é possível excluir uma família ou ramo que possui membros cadastrados");
+        }
+        familyRepository.deleteById(familyId);
+    }
+
+    private void validarAdministrador(User usuarioAutenticado) {
+        if (usuarioAutenticado == null || !usuarioAutenticado.isPodeGerenciarTarefas()) {
+            throw new BadRequestException("Apenas administradores podem gerenciar famílias e ramos");
+        }
+    }
+
+    private void validarPertencimento(Family family, User usuarioAutenticado) {
+        UUID principalId = raiz(usuarioAutenticado.getFamily());
+        UUID familyPrincipalId = raiz(family);
+        if (!principalId.equals(familyPrincipalId)) {
+            throw new BadRequestException("A família ou ramo não pertence à sua estrutura administrativa");
+        }
     }
 
     private UUID raiz(Family family) {

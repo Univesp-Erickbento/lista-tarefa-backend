@@ -6,6 +6,7 @@ import com.familia.listadetarefas.domain.exception.ResourceNotFoundException;
 import com.familia.listadetarefas.domain.model.Family;
 import com.familia.listadetarefas.domain.model.User;
 import com.familia.listadetarefas.domain.port.out.FamilyRepository;
+import com.familia.listadetarefas.domain.port.out.UserRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -81,6 +82,79 @@ class FamilyServiceTest {
         assertThrows(BadRequestException.class,
                 () -> new FamilyService(repository).vincularRamoExistente(
                         parentId, "FAM-TARGET", adminIn(parent)));
+    }
+
+    @Test
+    void listaEBuscaFamiliaDaEstruturaAutorizada() {
+        FamilyRepository repository = mock(FamilyRepository.class);
+        UUID parentId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        Family parent = family(parentId, null, "PRINCIPAL", "FAM-PARENT");
+        Family branch = family(branchId, parentId, "RAMO", "RAMO-1");
+        when(repository.findById(parentId)).thenReturn(Optional.of(parent));
+        when(repository.findByParentFamilyId(parentId)).thenReturn(List.of(branch));
+
+        FamilyService service = new FamilyService(repository);
+        List<Family> estrutura = service.listarTodas(adminIn(parent));
+        when(repository.findById(branchId)).thenReturn(Optional.of(branch));
+
+        assertEquals(2, estrutura.size());
+        assertEquals(branchId, service.buscar(branchId, adminIn(parent)).getId());
+    }
+
+    @Test
+    void editaNomeEEnderecoDoRamo() {
+        FamilyRepository repository = mock(FamilyRepository.class);
+        UUID parentId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        Family parent = family(parentId, null, "PRINCIPAL", "FAM-PARENT");
+        Family branch = family(branchId, parentId, "RAMO", "RAMO-1");
+        when(repository.findById(branchId)).thenReturn(Optional.of(branch));
+        when(repository.findById(parentId)).thenReturn(Optional.of(parent));
+        when(repository.save(branch)).thenReturn(branch);
+
+        Family editada = new FamilyService(repository)
+                .editar(branchId, "Família da Mamãe", "Rua Nova, 10", adminIn(parent));
+
+        assertEquals("Família da Mamãe", editada.getNome());
+        assertEquals("Rua Nova, 10", editada.getEndereco());
+        verify(repository).save(branch);
+    }
+
+    @Test
+    void excluiRamoSemMembrosOuDescendentes() {
+        FamilyRepository repository = mock(FamilyRepository.class);
+        UserRepository users = mock(UserRepository.class);
+        UUID parentId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        Family parent = family(parentId, null, "PRINCIPAL", "FAM-PARENT");
+        Family branch = family(branchId, parentId, "RAMO", "RAMO-1");
+        when(repository.findById(branchId)).thenReturn(Optional.of(branch));
+        when(repository.findById(parentId)).thenReturn(Optional.of(parent));
+        when(repository.findByParentFamilyId(branchId)).thenReturn(List.of());
+        when(users.findByFamilyId(branchId)).thenReturn(List.of());
+
+        new FamilyService(repository, users).excluir(branchId, adminIn(parent));
+
+        verify(repository).deleteById(branchId);
+    }
+
+    @Test
+    void rejeitaExclusaoDeRamoComMembros() {
+        FamilyRepository repository = mock(FamilyRepository.class);
+        UserRepository users = mock(UserRepository.class);
+        UUID parentId = UUID.randomUUID();
+        UUID branchId = UUID.randomUUID();
+        Family parent = family(parentId, null, "PRINCIPAL", "FAM-PARENT");
+        Family branch = family(branchId, parentId, "RAMO", "RAMO-1");
+        when(repository.findById(branchId)).thenReturn(Optional.of(branch));
+        when(repository.findById(parentId)).thenReturn(Optional.of(parent));
+        when(repository.findByParentFamilyId(branchId)).thenReturn(List.of());
+        when(users.findByFamilyId(branchId)).thenReturn(List.of(adminIn(branch)));
+
+        assertThrows(BadRequestException.class,
+                () -> new FamilyService(repository, users).excluir(branchId, adminIn(parent)));
+        verify(repository, never()).deleteById(branchId);
     }
 
     @Test

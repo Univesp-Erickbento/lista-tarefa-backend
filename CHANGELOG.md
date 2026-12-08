@@ -6,6 +6,14 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Não publicado]
 
+## [0.1.3] - 2026-12-07
+
+### Adicionado
+- Endpoints REST para buscar, listar, editar e excluir famílias e ramos.
+- Validação administrativa e de pertencimento à hierarquia nas operações de gerenciamento.
+- Proteções contra exclusão de famílias ou ramos que possuem membros ou ramos descendentes.
+- Testes unitários para listagem, busca, edição e exclusão segura.
+
 ## [0.1.2] - 2026-12-07
 
 ### Adicionado
@@ -51,7 +59,8 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 ### Alterado
 - Ajustes gerais de implementação, persistência e regras de negócio.
 
-[Não publicado]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/compare/0.1.2...HEAD
+[Não publicado]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/compare/0.1.3...HEAD
+[0.1.3]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.3
 [0.1.2]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.2
 [0.1.1]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.1
 [0.1.0]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.0

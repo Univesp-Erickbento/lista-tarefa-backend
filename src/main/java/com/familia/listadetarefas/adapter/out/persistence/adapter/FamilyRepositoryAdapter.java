@@ -54,4 +54,9 @@ public class FamilyRepositoryAdapter implements FamilyRepository {
         return jpaRepository.findByCodigoConviteIgnoreCase(codigoConvite)
                 .map(PersistenceMapper::toDomain);
     }
+
+    @Override
+    public void deleteById(UUID id) {
+        jpaRepository.deleteById(id);
+    }
 }
