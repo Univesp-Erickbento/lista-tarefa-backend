@@ -12,4 +12,5 @@ public interface TaskTemplateRepository {
     boolean existsById(UUID id);
     TaskTemplate save(TaskTemplate template);
     List<TaskTemplate> findRecurringEnabled();
+    List<TaskTemplate> findAll();
 }

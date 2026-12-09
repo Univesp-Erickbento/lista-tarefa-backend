@@ -24,6 +24,13 @@ public class TaskTemplateRepositoryAdapter implements TaskTemplateRepository {
     }
 
     @Override
+    public List<TaskTemplate> findAll() {
+        return jpaRepository.findAll().stream()
+                .map(PersistenceMapper::toDomain)
+                .toList();
+    }
+
+    @Override
     public Optional<TaskTemplate> findById(UUID id) {
         return jpaRepository.findById(id).map(PersistenceMapper::toDomain);
     }

@@ -25,8 +25,8 @@ public class TaskTemplateService implements TaskTemplateUseCase {
     private final JdbcTemplate jdbcTemplate;
 
     public TaskTemplateService(TaskTemplateRepository taskTemplateRepository,
-                                TaskTemplateUserStatsRepository statsRepository,
-                                JdbcTemplate jdbcTemplate) {
+                               TaskTemplateUserStatsRepository statsRepository,
+                               JdbcTemplate jdbcTemplate) {
         this.taskTemplateRepository = taskTemplateRepository;
         this.statsRepository = statsRepository;
         this.jdbcTemplate = jdbcTemplate;
@@ -35,13 +35,16 @@ public class TaskTemplateService implements TaskTemplateUseCase {
     @Override
     @Transactional(readOnly = true)
     public List<TaskTemplate> listarCatalogo(User quemEstaAgindo) {
-        return taskTemplateRepository.findByFamilyIdAndAtivoTrue(quemEstaAgindo.getFamily().getId());
+        return taskTemplateRepository.findAll()
+                .stream()
+                .filter(TaskTemplate::isAtivo)
+                .toList();
     }
 
     @Override
     @Transactional
     public TaskTemplate criar(User quemEstaAgindo, String tituloPadrao, String descricaoPadrao,
-                               String categoria, Integer pontosPadrao) {
+                              String categoria, Integer pontosPadrao) {
         TaskTemplate template = new TaskTemplate();
         template.setFamily(quemEstaAgindo.getFamily());
         template.setTituloPadrao(tituloPadrao);
@@ -53,7 +56,7 @@ public class TaskTemplateService implements TaskTemplateUseCase {
         try {
             return taskTemplateRepository.save(template);
         } catch (DataIntegrityViolationException e) {
-            throw new BusinessException("Já existe uma tarefa com esse nome no catálogo da família");
+            throw new BusinessException("Já existe uma tarefa com esse nome no catálogo");
         }
     }
 
@@ -73,10 +76,6 @@ public class TaskTemplateService implements TaskTemplateUseCase {
                                   String motivoAlteracao) {
         TaskTemplate template = taskTemplateRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Tarefa do catálogo não encontrada"));
-
-        if (!template.getFamily().getId().equals(quemEstaAgindo.getFamily().getId())) {
-            throw new ResourceNotFoundException("Tarefa do catálogo não encontrada nesta família");
-        }
 
         jdbcTemplate.queryForObject(
                 "select set_config('app.current_user_id', ?, true)",
@@ -103,10 +102,6 @@ public class TaskTemplateService implements TaskTemplateUseCase {
     public TaskTemplate configurarRecorrencia(User quemEstaAgindo, UUID id, TaskRecurrence recurrence) {
         TaskTemplate template = taskTemplateRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Tarefa do catálogo não encontrada"));
-
-        if (!template.getFamily().getId().equals(quemEstaAgindo.getFamily().getId())) {
-            throw new ResourceNotFoundException("Tarefa do catálogo não encontrada nesta família");
-        }
 
         if (recurrence.isEnabled()) {
             if (recurrence.getFrequency() == null) {
