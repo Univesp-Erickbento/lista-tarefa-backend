@@ -1,5 +1,6 @@
 package com.familia.listadetarefas.application.service;
 
+import com.familia.listadetarefas.domain.exception.BadRequestException;
 import com.familia.listadetarefas.domain.exception.ResourceNotFoundException;
 import com.familia.listadetarefas.domain.model.GrauParentesco;
 import com.familia.listadetarefas.domain.model.User;
@@ -20,7 +21,7 @@ public class UserService implements UserUseCase {
     private final PasswordEncoderPort passwordEncoder;
 
     public UserService(UserRepository userRepository, GrauParentescoRepository grauParentescoRepository,
-                        PasswordEncoderPort passwordEncoder) {
+                       PasswordEncoderPort passwordEncoder) {
         this.userRepository = userRepository;
         this.grauParentescoRepository = grauParentescoRepository;
         this.passwordEncoder = passwordEncoder;
@@ -35,14 +36,27 @@ public class UserService implements UserUseCase {
     @Override
     @Transactional
     public User adicionarMembro(User quemEstaAgindo, String nome, String email, String senha,
-                                 Short grauParentescoId, boolean podeGerenciarTarefas) {
+                                Short grauParentescoId, boolean podeGerenciarTarefas) {
         GrauParentesco grau = grauParentescoRepository.findById(grauParentescoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Grau de parentesco não encontrado"));
 
+        String emailNormalizado = (email != null && !email.isBlank())
+                ? email.trim().toLowerCase()
+                : null;
+
+        if (emailNormalizado != null) {
+            if (userRepository.findByEmail(emailNormalizado).isPresent()) {
+                throw new BadRequestException("Já existe um usuário cadastrado com este e-mail");
+            }
+            if (senha == null || senha.isBlank()) {
+                throw new BadRequestException("Informe uma senha inicial para que o membro possa fazer login");
+            }
+        }
+
         User novo = new User();
         novo.setFamily(quemEstaAgindo.getFamily());
-        novo.setNome(nome);
-        novo.setEmail(email);
+        novo.setNome(nome.trim());
+        novo.setEmail(emailNormalizado);
         novo.setGrauParentesco(grau);
         novo.setPodeGerenciarTarefas(podeGerenciarTarefas);
 
