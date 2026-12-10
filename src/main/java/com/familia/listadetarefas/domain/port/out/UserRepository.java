@@ -11,4 +11,5 @@ public interface UserRepository {
     Optional<User> findByEmail(String email);
     List<User> findByFamilyId(UUID familyId);
     User save(User user);
+    void deleteById(UUID id);
 }

@@ -23,7 +23,7 @@ public class UserRepositoryAdapter implements UserRepository {
     private final GrauParentescoJpaRepository grauParentescoJpaRepository;
 
     public UserRepositoryAdapter(UserJpaRepository userJpaRepository, FamilyJpaRepository familyJpaRepository,
-                                  GrauParentescoJpaRepository grauParentescoJpaRepository) {
+                                 GrauParentescoJpaRepository grauParentescoJpaRepository) {
         this.userJpaRepository = userJpaRepository;
         this.familyJpaRepository = familyJpaRepository;
         this.grauParentescoJpaRepository = grauParentescoJpaRepository;
@@ -48,13 +48,16 @@ public class UserRepositoryAdapter implements UserRepository {
 
     @Override
     public User save(User user) {
-        // getReferenceById evita um SELECT extra: cria um proxy JPA que só
-        // é resolvido se algum campo além do ID for acessado.
         FamilyEntity familyRef = familyJpaRepository.getReferenceById(user.getFamily().getId());
         GrauParentescoEntity grauRef = grauParentescoJpaRepository.getReferenceById(user.getGrauParentesco().getId());
 
         UserEntity entity = PersistenceMapper.toEntity(user, grauRef, familyRef);
         UserEntity salvo = userJpaRepository.save(entity);
         return PersistenceMapper.toDomain(salvo);
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        userJpaRepository.deleteById(id);
     }
 }

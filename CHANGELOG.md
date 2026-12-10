@@ -6,6 +6,19 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Não publicado]
 
+## [0.1.5] - 2026-12-09
+
+### Adicionado
+- Endpoints REST `PUT /users/{id}` e `DELETE /users/{id}` (`UserController`, `UserUpdateRequest`) para editar e excluir membros da família.
+- Casos de uso `editarMembro` e `excluirMembro` (`UserUseCase`, `UserService`) com redefinição opcional de senha, alteração de grau de parentesco e permissão administrativa.
+- Método `deleteById` em `UserRepository` e `UserRepositoryAdapter`.
+- Método `findAll` em `TaskTemplateRepository` e `TaskTemplateRepositoryAdapter` para consulta global do catálogo.
+
+### Alterado
+- Catálogo de tarefas (`TaskTemplateService`) passou a retornar todos os modelos ativos globalmente (`listarCatalogo`) e permitir edição/configuração de recorrência compartilhada.
+- Cadastro e edição de membros (`UserService`) agora normalizam o e-mail (`trim().toLowerCase()`), validam duplicidade e exigem senha inicial sempre que um e-mail é informado.
+- Adicionadas proteções contra autoexclusão, remoção da própria permissão de administrador e exclusão de membros que já possuem tarefas ou histórico registrados.
+
 ## [0.1.4] - 2026-12-08
 
 ### Adicionado
@@ -67,7 +80,8 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 ### Alterado
 - Ajustes gerais de implementação, persistência e regras de negócio.
 
-[Não publicado]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/compare/0.1.4...HEAD
+[Não publicado]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/compare/0.1.5...HEAD
+[0.1.5]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.5
 [0.1.4]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.4
 [0.1.3]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.3
 [0.1.2]: https://github.com/Univesp-Erickbento/lista-tarefa-backend/releases/tag/0.1.2
